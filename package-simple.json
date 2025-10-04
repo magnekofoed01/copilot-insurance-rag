@@ -1,0 +1,66 @@
+{
+  "name": "copilot-insurance-rag",
+  "version": "1.0.0",
+  "description": "Copilot-enhanced RAG system for insurance documentation with intelligent agent mode prompting",
+  "main": "src/copilot-insurance-rag.js",
+  "bin": {
+    "copilot-insurance-rag": "src/copilot-cli.js"
+  },
+  "scripts": {
+    "start": "node src/copilot-cli.js",
+    "dev": "nodemon src/copilot-cli.js",
+    "process": "node -e \"const rag = new (require('./src/copilot-insurance-rag'))(); rag.initialize().then(() => rag.processDocumentsWithCopilot('./documents', './products'));\"",
+    "test": "echo 'Tests will be added later'",
+    "build": "echo 'Build completed'"
+  },
+  "keywords": [
+    "rag",
+    "retrieval-augmented-generation",
+    "insurance",
+    "copilot",
+    "github-copilot",
+    "ai",
+    "chatbot",
+    "nlp",
+    "semantic-search",
+    "vector-database",
+    "pdf-processing",
+    "document-analysis",
+    "openai",
+    "transformers",
+    "chromadb"
+  ],
+  "author": {
+    "name": "Magne Kofoed",
+    "email": "magne.kofoed@fremtind.no",
+    "url": "https://github.com/magnekofoed01"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/magnekofoed01/copilot-insurance-rag.git"
+  },
+  "bugs": {
+    "url": "https://github.com/magnekofoed01/copilot-insurance-rag/issues"
+  },
+  "homepage": "https://github.com/magnekofoed01/copilot-insurance-rag#readme",
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "dependencies": {
+    "axios": "^1.6.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "openai": "^4.20.1",
+    "pdf-parse": "^1.1.1",
+    "readline-sync": "^1.4.10",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

@@ -2,30 +2,22 @@ const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
 const pdfParse = require('pdf-parse');
-const { ChromaClient } = require('chromadb');
-const { pipeline } = require('@xenova/transformers');
 const OpenAI = require('openai');
-const { Octokit } = require('@octokit/rest');
 
 class CopilotInsuranceRAG {
     constructor(config = {}) {
         this.config = {
-            chromaDbPath: process.env.CHROMA_DB_PATH || './embeddings',
-            embeddingModel: process.env.EMBEDDING_MODEL || 'Xenova/all-MiniLM-L6-v2',
+            dataPath: process.env.DATA_PATH || './data',
             openaiApiKey: process.env.OPENAI_API_KEY,
-            githubToken: process.env.GITHUB_TOKEN,
             ...config
         };
         
         // Initialize clients
-        this.chromaClient = null;
-        this.docCollection = null;
-        this.productCollection = null;
-        this.embeddingPipeline = null;
         this.openai = null;
-        this.octokit = null;
         this.agents = {};
         this.conversationHistory = new Map();
+        this.documents = [];
+        this.products = [];
         
         this.isInitialized = false;
     }
