@@ -1,0 +1,132 @@
+version: '3.8'
+
+services:
+  copilot-insurance-rag:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: copilot-insurance-rag
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+      - "9090:9090"  # Metrics port
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=info
+      - CHROMA_DB_PATH=/app/embeddings
+      - DOCUMENTS_PATH=/app/documents
+      - PRODUCTS_PATH=/app/products
+    env_file:
+      - .env
+    volumes:
+      - ./documents:/app/documents:ro
+      - ./products:/app/products:ro
+      - insurance_embeddings:/app/embeddings
+      - insurance_logs:/app/logs
+    networks:
+      - insurance-network
+    depends_on:
+      - chroma-db
+    healthcheck:
+      test: ["CMD", "node", "-e", "console.log('Health check')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  chroma-db:
+    image: chromadb/chroma:latest
+    container_name: chroma-db
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - CHROMA_SERVER_HOST=0.0.0.0
+      - CHROMA_SERVER_HTTP_PORT=8000
+      - CHROMA_SERVER_CORS_ALLOW_ORIGINS=["http://localhost:3000"]
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks:
+      - insurance-network
+
+  # Optional: Redis for caching and session storage
+  redis:
+    image: redis:7-alpine
+    container_name: insurance-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - insurance-network
+    command: redis-server --appendonly yes
+
+  # Optional: Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: insurance-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    networks:
+      - insurance-network
+    depends_on:
+      - copilot-insurance-rag
+
+  # Optional: Monitoring with Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: insurance-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - insurance-network
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+
+  # Optional: Grafana for dashboards
+  grafana:
+    image: grafana/grafana:latest
+    container_name: insurance-grafana
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - insurance-network
+    depends_on:
+      - prometheus
+
+networks:
+  insurance-network:
+    driver: bridge
+
+volumes:
+  insurance_embeddings:
+    driver: local
+  insurance_logs:
+    driver: local
+  chroma_data:
+    driver: local
+  redis_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
